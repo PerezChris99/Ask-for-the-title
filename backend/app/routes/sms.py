@@ -1,4 +1,5 @@
 """Signed Twilio Messaging status callbacks."""
+
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 
@@ -18,8 +19,15 @@ async def sms_status(request: Request) -> Response:
     message_sid = str(form.get("MessageSid") or "")
     message_status = str(form.get("MessageStatus") or "").lower()
     allowed_statuses = {
-        "accepted", "queued", "sending", "sent", "delivered",
-        "undelivered", "failed", "read", "canceled",
+        "accepted",
+        "queued",
+        "sending",
+        "sent",
+        "delivered",
+        "undelivered",
+        "failed",
+        "read",
+        "canceled",
     }
     if not message_sid or message_status not in allowed_statuses:
         return Response("Invalid callback payload", status_code=400, media_type="text/plain")

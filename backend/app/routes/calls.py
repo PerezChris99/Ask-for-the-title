@@ -1,4 +1,5 @@
 """Authenticated call logs, endings and aggregate dashboard metrics."""
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
@@ -19,9 +20,7 @@ async def list_calls(page: int = Query(1, ge=1), limit: int = Query(20, ge=1, le
     async with SessionLocal() as session:
         total = await session.scalar(select(func.count()).select_from(Call)) or 0
         records = (
-            await session.scalars(
-                select(Call).order_by(Call.created_at.desc()).offset((page - 1) * limit).limit(limit)
-            )
+            await session.scalars(select(Call).order_by(Call.created_at.desc()).offset((page - 1) * limit).limit(limit))
         ).all()
         return {
             "items": [
@@ -47,7 +46,9 @@ async def list_calls(page: int = Query(1, ge=1), limit: int = Query(20, ge=1, le
 async def get_call(call_id: int):
     async with SessionLocal() as session:
         call = await session.scalar(
-            select(Call).where(Call.id == call_id).options(
+            select(Call)
+            .where(Call.id == call_id)
+            .options(
                 selectinload(Call.call_turns),
                 selectinload(Call.red_flags),
                 selectinload(Call.end_record),
@@ -89,9 +90,7 @@ async def get_call(call_id: int):
 async def ending_distribution():
     async with SessionLocal() as session:
         rows = (
-            await session.execute(
-                select(Ending.ending, func.count(Ending.id)).group_by(Ending.ending).order_by(Ending.ending)
-            )
+            await session.execute(select(Ending.ending, func.count(Ending.id)).group_by(Ending.ending).order_by(Ending.ending))
         ).all()
         return {"items": [{"ending": name, "count": count} for name, count in rows]}
 
@@ -112,11 +111,7 @@ async def dashboard_summary():
                 .limit(5)
             )
         ).all()
-        ending_rows = (
-            await session.execute(
-                select(Ending.ending, func.count(Ending.id)).group_by(Ending.ending)
-            )
-        ).all()
+        ending_rows = (await session.execute(select(Ending.ending, func.count(Ending.id)).group_by(Ending.ending))).all()
         return {
             "total_calls": total_calls,
             "ended_calls": ended_calls,

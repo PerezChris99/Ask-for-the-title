@@ -1,5 +1,6 @@
 """Red flags identified during a call."""
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -16,7 +17,5 @@ class RedFlagRecord(Base):
     caught: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     evidence: Mapped[str | None] = mapped_column(Text)
     broker_excuse: Mapped[str | None] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     call = relationship("Call", back_populates="red_flags")

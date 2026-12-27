@@ -1,4 +1,5 @@
 """Public debrief SPA entrypoint; no private call records are exposed."""
+
 from pathlib import Path
 
 from fastapi import APIRouter

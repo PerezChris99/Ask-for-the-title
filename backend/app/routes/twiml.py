@@ -1,4 +1,5 @@
 """Twilio voice webhook and Conversation Relay TwiML."""
+
 from html import escape
 
 from fastapi import APIRouter, Request
@@ -23,9 +24,7 @@ async def incoming_call(request: Request) -> Response:
     ws_host = base.split("://", 1)[1]
     ws_url = f"{ws_scheme}://{ws_host}/ws"
     action_url = f"{base}/voice/action"
-    greeting = escape(
-        "Hello, my friend. I have a plot in Namugongo. Fifty by a hundred. Five million. Today only."
-    )
+    greeting = escape("Hello, my friend. I have a plot in Namugongo. Fifty by a hundred. Five million. Today only.")
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>'
         "<Response>"

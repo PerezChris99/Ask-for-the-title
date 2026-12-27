@@ -1,4 +1,5 @@
 """Out-of-character debrief agent; it runs only after an ending is locked."""
+
 import asyncio
 import logging
 from pathlib import Path
@@ -14,9 +15,7 @@ _PROMPT = (Path(__file__).resolve().parents[1] / "prompts" / "debrief.txt").read
 def build_debrief_summary(state: SessionState) -> str:
     caught = [FLAG_LABELS[code] for code, value in state.flags.items() if value and code in FLAG_LABELS]
     missed = [code for code, value in state.flags.items() if not value and code in FLAG_LABELS]
-    missed_details = " | ".join(
-        f"{FLAG_LABELS[code]}: {FLAG_DESCRIPTIONS[code]}" for code in missed
-    )
+    missed_details = " | ".join(f"{FLAG_LABELS[code]}: {FLAG_DESCRIPTIONS[code]}" for code in missed)
     return (
         f"Ending: {state.ending.value if state.ending else 'UNLOCKED'}. "
         f"Caller checked: {', '.join(caught) or 'none'}. "
@@ -26,14 +25,8 @@ def build_debrief_summary(state: SessionState) -> str:
 
 
 def _fallback_debrief(state: SessionState) -> str:
-    caught = [
-        FLAG_LABELS[code]
-        for code, value in state.flags.items()
-        if value and code in FLAG_LABELS
-    ]
-    missed = [
-        code for code, value in state.flags.items() if not value and code in FLAG_DESCRIPTIONS
-    ]
+    caught = [FLAG_LABELS[code] for code, value in state.flags.items() if value and code in FLAG_LABELS]
+    missed = [code for code, value in state.flags.items() if not value and code in FLAG_DESCRIPTIONS]
     if state.ending == EndingCode.CAUGHT_IT:
         opening = "Good. You caught several important gaps. You slowed the conversation down and asked useful questions."
     elif state.ending == EndingCode.HALF_CAUGHT:

@@ -1,4 +1,5 @@
 """Redis lifecycle; production startup fails closed without durable session state."""
+
 import logging
 
 from redis.asyncio import Redis, from_url

@@ -1,7 +1,8 @@
 """Validated application configuration; secrets are environment-only."""
+
+import re
 from functools import lru_cache
 from pathlib import Path
-import re
 from typing import Literal
 from urllib.parse import urlparse
 

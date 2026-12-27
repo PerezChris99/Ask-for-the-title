@@ -1,4 +1,5 @@
 """Twilio Conversation Relay WebSocket and call state orchestration."""
+
 import asyncio
 import json
 import logging
@@ -85,9 +86,7 @@ async def _complete_locked_ending(
             await websocket.send_json(
                 {
                     "type": "end",
-                    "handoffData": json.dumps(
-                        {"ending": state.ending.value, "smsSubmitted": sms_submitted}
-                    ),
+                    "handoffData": json.dumps({"ending": state.ending.value, "smsSubmitted": sms_submitted}),
                 }
             )
             state.phase = CallPhase.ENDED

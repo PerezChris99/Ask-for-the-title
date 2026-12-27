@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -12,6 +12,6 @@ async def test_retention_deletes_records_older_than_policy(monkeypatch):
     from app.config import settings
 
     assert settings.call_retention_days >= 1
-    cutoff = datetime.now(timezone.utc) - timedelta(days=settings.call_retention_days)
-    assert cutoff < datetime.now(timezone.utc)
+    cutoff = datetime.now(UTC) - timedelta(days=settings.call_retention_days)
+    assert cutoff < datetime.now(UTC)
     assert callable(delete_expired_call_data)

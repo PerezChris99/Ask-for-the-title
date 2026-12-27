@@ -1,6 +1,7 @@
 """Durable persistence for call sessions, turns, red flags and endings."""
+
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -27,9 +28,7 @@ async def ensure_call_record(state: SessionState) -> int | None:
     except IntegrityError:
         try:
             async with SessionLocal() as session:
-                existing = await session.scalar(
-                    select(Call).where(Call.call_sid == state.call_sid)
-                )
+                existing = await session.scalar(select(Call).where(Call.call_sid == state.call_sid))
                 return existing.id if existing else None
         except Exception:
             logger.exception("call_record_recovery_failed call_sid=%s", state.call_sid)
@@ -77,11 +76,7 @@ async def persist_flags(state: SessionState) -> None:
         return
     try:
         async with SessionLocal() as session:
-            existing_records = (
-                await session.scalars(
-                    select(RedFlagRecord).where(RedFlagRecord.call_id == call_id)
-                )
-            ).all()
+            existing_records = (await session.scalars(select(RedFlagRecord).where(RedFlagRecord.call_id == call_id))).all()
             by_code = {record.code: record for record in existing_records}
             for code, caught in state.flags.items():
                 values = {
@@ -121,7 +116,7 @@ async def persist_ending(state: SessionState) -> None:
                 call.flags_caught = state.flags_caught
                 call.duration_ms = max(
                     0,
-                    int((datetime.now(timezone.utc) - state.started_at).total_seconds() * 1000),
+                    int((datetime.now(UTC) - state.started_at).total_seconds() * 1000),
                 )
             existing = await session.scalar(select(Ending).where(Ending.call_id == call_id))
             if existing is None:

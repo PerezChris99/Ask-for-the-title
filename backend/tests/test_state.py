@@ -1,7 +1,7 @@
 import pytest
 
-from app.schemas.session import CallPhase
 import app.redis_client as cache
+from app.schemas.session import CallPhase
 from app.services.state_service import create_session, delete_session, load_session, save_session
 
 

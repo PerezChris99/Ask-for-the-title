@@ -1,4 +1,5 @@
 """Idempotent SMS checklist delivery with provider status callbacks."""
+
 import asyncio
 import logging
 
@@ -43,12 +44,8 @@ async def send_checklist_sms(state: SessionState, debrief_url: str) -> bool:
                     SMSLog.ending == state.ending.value,
                 )
             )
-            if existing and existing.status in {
-                "accepted", "queued", "sending", "sent", "delivered", "pending", "unknown"
-            }:
-                return existing.status in {
-                    "accepted", "queued", "sending", "sent", "delivered"
-                }
+            if existing and existing.status in {"accepted", "queued", "sending", "sent", "delivered", "pending", "unknown"}:
+                return existing.status in {"accepted", "queued", "sending", "sent", "delivered"}
             if existing:
                 existing.status = "pending"
                 existing.body = body

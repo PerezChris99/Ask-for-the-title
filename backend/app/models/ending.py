@@ -1,5 +1,6 @@
 """One locked ending per call."""
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -14,7 +15,5 @@ class Ending(Base):
     ending: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     debrief_text: Mapped[str] = mapped_column(Text, default="", nullable=False)
     sms_sent: Mapped[bool] = mapped_column(default=False, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     call = relationship("Call", back_populates="end_record")

@@ -1,4 +1,5 @@
 """FastAPI application entry point."""
+
 import asyncio
 import logging
 from contextlib import asynccontextmanager
@@ -52,9 +53,7 @@ async def lifespan(_: FastAPI):
             database_ready = False
             logger.exception("database_startup_check_failed")
             if settings.is_production:
-                raise RuntimeError(
-                    "PostgreSQL is required before accepting production traffic"
-                ) from exc
+                raise RuntimeError("PostgreSQL is required before accepting production traffic") from exc
         if database_ready:
             if settings.is_production:
                 await delete_expired_call_data()

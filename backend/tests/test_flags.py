@@ -21,7 +21,5 @@ def test_flags_are_recorded_once_with_evidence():
 
 def test_one_turn_can_catch_multiple_flags():
     state = SessionState(call_sid="CA-test")
-    result = apply_caller_utterance(
-        state, "Can I see the title and survey plan, and who is the seller?"
-    )
+    result = apply_caller_utterance(state, "Can I see the title and survey plan, and who is the seller?")
     assert {"NO_TITLE_IN_HAND", "NO_SURVEY", "NO_SELLER_ID"}.issubset(set(result))

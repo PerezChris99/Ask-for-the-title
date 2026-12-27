@@ -1,9 +1,9 @@
 from fastapi.testclient import TestClient
 
+import app.routes.ws as ws_route
 from app.main import app
 from app.schemas.session import CallPhase, SessionState
 from app.services.flag_service import initialise_flags
-import app.routes.ws as ws_route
 
 
 def test_relay_ignores_partial_prompts_and_preserves_state_on_interrupt(monkeypatch):
@@ -52,32 +52,40 @@ def test_relay_ignores_partial_prompts_and_preserves_state_on_interrupt(monkeypa
 
     with TestClient(app) as client:
         with client.websocket_connect("/ws") as socket:
-            socket.send_json({
-                "type": "setup",
-                "callSid": "CA-relay-test",
-                "from": "+256700000001",
-            })
-            socket.send_json({
-                "type": "prompt",
-                "voicePrompt": "This partial transcript asks for the title.",
-                "last": False,
-            })
+            socket.send_json(
+                {
+                    "type": "setup",
+                    "callSid": "CA-relay-test",
+                    "from": "+256700000001",
+                }
+            )
+            socket.send_json(
+                {
+                    "type": "prompt",
+                    "voicePrompt": "This partial transcript asks for the title.",
+                    "last": False,
+                }
+            )
             socket.send_json({"type": "interrupt", "durationUntilInterruptMs": 420})
-            socket.send_json({
-                "type": "prompt",
-                "voicePrompt": "Can I inspect the survey plan?",
-                "last": True,
-            })
+            socket.send_json(
+                {
+                    "type": "prompt",
+                    "voicePrompt": "Can I inspect the survey plan?",
+                    "last": True,
+                }
+            )
             first_reply = socket.receive_json()
             assert first_reply["type"] == "text"
             assert "survey plan" in first_reply["token"]
 
             socket.send_json({"type": "interrupt", "durationUntilInterruptMs": 300})
-            socket.send_json({
-                "type": "prompt",
-                "voicePrompt": "Who is the seller?",
-                "last": True,
-            })
+            socket.send_json(
+                {
+                    "type": "prompt",
+                    "voicePrompt": "Who is the seller?",
+                    "last": True,
+                }
+            )
             second_reply = socket.receive_json()
             assert second_reply["type"] == "text"
             assert "seller" in second_reply["token"]

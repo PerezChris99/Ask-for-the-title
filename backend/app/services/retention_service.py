@@ -1,6 +1,7 @@
 """Retention cleanup for caller data and linked SMS delivery metadata."""
+
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, select
 
@@ -12,12 +13,10 @@ logger = logging.getLogger(__name__)
 
 
 async def delete_expired_call_data() -> int:
-    cutoff = datetime.now(timezone.utc) - timedelta(days=settings.call_retention_days)
+    cutoff = datetime.now(UTC) - timedelta(days=settings.call_retention_days)
     async with SessionLocal() as session:
         old_call_sids = select(Call.call_sid).where(Call.created_at < cutoff)
-        sms_result = await session.execute(
-            delete(SMSLog).where(SMSLog.call_sid.in_(old_call_sids))
-        )
+        sms_result = await session.execute(delete(SMSLog).where(SMSLog.call_sid.in_(old_call_sids)))
         call_result = await session.execute(delete(Call).where(Call.created_at < cutoff))
         await session.commit()
         deleted_calls = int(call_result.rowcount or 0)
@@ -30,5 +29,3 @@ async def delete_expired_call_data() -> int:
                 settings.call_retention_days,
             )
         return deleted_calls
-
-

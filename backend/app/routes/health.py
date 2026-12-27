@@ -1,9 +1,10 @@
 """Health and readiness probes."""
+
 from fastapi import APIRouter, Response, status
 from sqlalchemy import text
 
-from app.db import engine
 import app.redis_client as cache
+from app.db import engine
 
 router = APIRouter(tags=["health"])
 

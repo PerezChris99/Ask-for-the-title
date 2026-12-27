@@ -1,4 +1,5 @@
 """Deterministic caller-utterance classification; the LLM never scores flags."""
+
 import re
 from dataclasses import dataclass
 
@@ -10,12 +11,8 @@ class FlagMatch:
 
 
 FLAG_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
-    "NO_TITLE_IN_HAND": (
-        re.compile(r"\b(title|deed|certificate of title|proof of ownership|ownership document)\b", re.I),
-    ),
-    "NO_SURVEY": (
-        re.compile(r"\b(survey|survey plan|map|boundary|boundaries|measurements)\b", re.I),
-    ),
+    "NO_TITLE_IN_HAND": (re.compile(r"\b(title|deed|certificate of title|proof of ownership|ownership document)\b", re.I),),
+    "NO_SURVEY": (re.compile(r"\b(survey|survey plan|map|boundary|boundaries|measurements)\b", re.I),),
     "NO_SELLER_ID": (
         re.compile(
             r"\b(who (?:is|'s) (?:the )?(?:seller|owner)|who is selling|seller(?:'s)?\s+id|"

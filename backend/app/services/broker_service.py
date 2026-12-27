@@ -1,4 +1,5 @@
 """The in-character Broker agent. Hidden scoring data is never passed here."""
+
 import asyncio
 import logging
 import re

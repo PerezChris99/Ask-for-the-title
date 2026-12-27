@@ -3,6 +3,7 @@
 The JWT is held in an HttpOnly, SameSite=Strict cookie; browser JavaScript
 never receives or stores the signing token.
 """
+
 import re
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
@@ -34,9 +35,7 @@ async def login(request: Request, response: Response, payload: LoginRequest) -> 
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", payload.email):
         raise HTTPException(status_code=400, detail="A valid email address is required")
     email_matches = bool(settings.admin_email) and payload.email.casefold() == settings.admin_email.casefold()
-    password_matches = bool(settings.admin_password_hash) and verify_password(
-        payload.password, settings.admin_password_hash
-    )
+    password_matches = bool(settings.admin_password_hash) and verify_password(payload.password, settings.admin_password_hash)
     if not email_matches or not password_matches:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     expires_in = settings.jwt_access_token_minutes * 60

@@ -1,4 +1,5 @@
 """Create ADMIN_PASSWORD_HASH for the dashboard without storing plaintext."""
+
 import base64
 import getpass
 import hashlib

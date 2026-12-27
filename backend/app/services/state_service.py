@@ -1,4 +1,5 @@
 """Redis-backed call state; memory fallback is local-development-only."""
+
 import logging
 
 import app.redis_client as cache
@@ -17,9 +18,7 @@ def _key(call_sid: str) -> str:
 async def save_session(state: SessionState) -> None:
     payload = state.model_dump_json()
     if cache.redis_client is not None and cache.redis_available:
-        await cache.redis_client.setex(
-            _key(state.call_sid), settings.redis_session_ttl_seconds, payload
-        )
+        await cache.redis_client.setex(_key(state.call_sid), settings.redis_session_ttl_seconds, payload)
         return
     if settings.is_production:
         raise RuntimeError("Redis is unavailable; refusing non-durable production session state")

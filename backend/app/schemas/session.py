@@ -1,5 +1,6 @@
 """Validated state for an active telephone role-play."""
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -25,7 +26,7 @@ class ConversationTurn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     speaker: str
     text: str
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class SessionState(BaseModel):
@@ -43,8 +44,8 @@ class SessionState(BaseModel):
     debrief_text: str | None = None
     sms_sent: bool = False
     history: list[ConversationTurn] = Field(default_factory=list)
-    started_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    last_activity_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    started_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    last_activity_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @property
@@ -55,6 +56,6 @@ class SessionState(BaseModel):
         self.turns += 1 if speaker == "caller" else 0
         self.history.append(ConversationTurn(speaker=speaker, text=text[:4000]))
         self.history = self.history[-16:]
-        self.last_activity_at = datetime.now(timezone.utc)
+        self.last_activity_at = datetime.now(UTC)
         if speaker == "caller" and self.phase == CallPhase.PITCH:
             self.phase = CallPhase.QUESTIONING

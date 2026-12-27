@@ -1,10 +1,10 @@
 """Twilio signature verification for HTTP webhooks and WebSocket handshakes."""
-from collections.abc import Mapping
-from urllib.parse import urlencode
 
-from twilio.request_validator import RequestValidator
+from collections.abc import Mapping
+
 from starlette.requests import Request
 from starlette.websockets import WebSocket
+from twilio.request_validator import RequestValidator
 
 from app.config import settings
 
