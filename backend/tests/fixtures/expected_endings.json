@@ -1,0 +1,6 @@
+{
+  "CAUGHT_IT": {"minimum_flags": 4, "sms": true},
+  "HALF_CAUGHT": {"minimum_flags": 2, "maximum_flags": 3, "minimum_turns": 6, "sms": true},
+  "SCAMMED": {"maximum_flags": 1, "requires_agreement_to_pay": true, "sms": true},
+  "WALKED_AWAY": {"requires_explicit_walk_away_or_disconnect": true, "sms": true}
+}

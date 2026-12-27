@@ -1,4 +1,5 @@
 """Declarative base with stable migration naming conventions."""
+
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 

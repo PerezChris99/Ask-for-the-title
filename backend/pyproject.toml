@@ -1,48 +1,53 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=80", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ask-for-the-title"
 version = "0.1.0"
 description = "A voice-first NPC teaching Ugandan land buyers to identify fraud red flags."
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.14"
 dependencies = [
-  "fastapi==0.115.12",
-  "uvicorn[standard]==0.34.2",
-  "pydantic==2.11.4",
-  "pydantic-settings==2.9.1",
-  "sqlalchemy[asyncio]==2.0.41",
-  "asyncpg==0.30.0",
-  "alembic==1.16.1",
-  "redis==6.2.0",
-  "twilio==9.6.1",
-  "google-genai==1.20.0",
-  "slowapi==0.1.9",
-  "python-jose[cryptography]==3.5.0",
-  "passlib[bcrypt]==1.7.4",
-  "python-multipart==0.0.20",
-  "structlog==25.4.0",
-  "httpx==0.28.1",
-  "orjson==3.10.18",
+  "fastapi>=0.168.0,<1.0",
+  "uvicorn[standard]>=0.34,<1.0",
+  "pydantic>=2.11,<3.0",
+  "pydantic-settings>=2.9,<3.0",
+  "sqlalchemy[asyncio]>=2.0.41,<2.1",
+  "asyncpg>=0.30,<1.0",
+  "alembic>=1.16,<2.0",
+  "redis>=6.2,<9.0",
+  "twilio>=9.6,<10.0",
+  "google-genai>=1.20,<4.0",
+  "slowapi>=0.1.9,<1.0",
+  "python-jose[cryptography]>=3.5,<4.0",
+  "python-multipart>=0.0.20,<1.0",
+  "structlog>=25.4,<27.0",
+  "httpx>=0.28,<1.0",
+  "orjson>=3.10,<4.0",
 ]
+
 [project.optional-dependencies]
 dev = [
-  "pytest==8.4.0",
-  "pytest-asyncio==1.0.0",
-  "pytest-cov==6.2.1",
-  "ruff==0.11.13",
-  "respx==0.22.0",
+  "pytest>=8.4,<10.0",
+  "pytest-asyncio>=1.0,<2.0",
+  "pytest-cov>=6.2,<8.0",
+  "ruff>=0.11,<1.0",
+  "respx>=0.22,<1.0",
+  "websockets>=15,<18",
 ]
+
 [tool.setuptools.packages.find]
 include = ["app*"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 addopts = "-ra"
+
 [tool.ruff]
-line-length = 100
+line-length = 130
 target-version = "py311"
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["B008"]

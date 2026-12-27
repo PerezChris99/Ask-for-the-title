@@ -1,4 +1,5 @@
-"""Redis lifecycle with a development-only memory fallback."""
+"""Redis lifecycle; production startup fails closed without durable session state."""
+
 import logging
 
 from redis.asyncio import Redis, from_url
@@ -17,11 +18,13 @@ async def connect_redis() -> None:
         await redis_client.ping()
         redis_available = True
         logger.info("redis_connected")
-    except Exception:
+    except Exception as error:
         redis_available = False
         logger.exception("redis_unavailable")
         if settings.is_production:
-            logger.critical("Production Redis unavailable; session persistence is degraded.")
+            await redis_client.aclose()
+            redis_client = None
+            raise RuntimeError("Redis is required for production call-session persistence") from error
 
 
 async def close_redis() -> None:

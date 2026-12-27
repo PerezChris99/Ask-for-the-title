@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 620">
+<defs><linearGradient id="sky2" x2="0" y2="1"><stop stop-color="#b9def1"/><stop offset="1" stop-color="#edf4ea"/></linearGradient><linearGradient id="field" x2="0" y2="1"><stop stop-color="#9ab98b"/><stop offset="1" stop-color="#557d5f"/></linearGradient></defs>
+<rect width="860" height="620" fill="url(#sky2)"/><circle cx="680" cy="105" r="46" fill="#ffd36a"/>
+<path d="M0 330 125 290 230 324 343 268 480 333 600 289 730 325 860 290V620H0Z" fill="#88a978"/>
+<path d="M0 380 860 342V620H0Z" fill="url(#field)"/>
+<path d="M94 435 690 390 775 545 154 570Z" fill="#b3c895" stroke="#f7f7ed" stroke-width="5"/>
+<path d="M94 435 154 570M690 390 775 545M94 435 690 390M154 570 775 545" stroke="#fff" stroke-width="3" stroke-dasharray="12 9"/>
+<path d="M430 408v-112h11v110" stroke="#614a35" stroke-width="9"/><path d="M356 300h165v97H356z" fill="#fff" stroke="#263b50" stroke-width="7" rx="4"/><path d="M378 322h121" stroke="#263b50" stroke-width="6"/><text x="438" y="360" fill="#263b50" font-family="Arial,sans-serif" text-anchor="middle" font-size="25" font-weight="700">FOR SALE</text>
+<g fill="#305b48"><path d="M45 376q-45-100 18-154 60 72 10 154z"/><path d="M730 380q-32-115 30-176 55 88 5 176z"/><path d="M778 360q-18-85 30-125 40 70-2 125z"/></g>
+<path d="M0 580q260-55 430-28t430-10v78H0Z" fill="#3f664c"/>
+</svg>
