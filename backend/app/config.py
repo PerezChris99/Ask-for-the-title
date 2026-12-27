@@ -1,0 +1,79 @@
+"""Validated application configuration; secrets are environment-only."""
+from functools import lru_cache
+from typing import Literal
+from urllib.parse import urlparse
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", case_sensitive=False, extra="ignore"
+    )
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    app_name: str = "Ask for the Title"
+    log_level: str = "INFO"
+    public_base_url: str = "http://localhost:8000"
+    allowed_frontend_origin: str = "http://localhost:5173"
+    database_url: str = "postgresql+asyncpg://asktitle:local-development-only@localhost:5432/asktitle"
+    redis_url: str = "redis://localhost:6379/0"
+    redis_session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+    twilio_account_sid: str | None = None
+    twilio_auth_token: SecretStr | None = None
+    twilio_phone_number: str | None = None
+    google_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-4-hydrogen"
+    gemini_timeout_seconds: float = Field(default=1.2, ge=0.2, le=5.0)
+    jwt_secret: SecretStr = SecretStr("development-only-change-this-secret-before-deploy")
+    jwt_algorithm: str = "HS256"
+    jwt_access_token_minutes: int = Field(default=60, ge=5, le=1440)
+    rate_limit_per_minute: int = Field(default=60, ge=1, le=600)
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    @property
+    def twilio_configured(self) -> bool:
+        return bool(self.twilio_account_sid and self.twilio_auth_token and self.twilio_phone_number)
+
+    @property
+    def gemini_configured(self) -> bool:
+        return bool(self.google_api_key and self.google_api_key.get_secret_value())
+
+    @field_validator("public_base_url")
+    @classmethod
+    def validate_public_base_url(cls, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise ValueError("PUBLIC_BASE_URL must be an absolute HTTP(S) URL")
+        return value.rstrip("/")
+
+    @field_validator("allowed_frontend_origin")
+    @classmethod
+    def validate_frontend_origin(cls, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise ValueError("ALLOWED_FRONTEND_ORIGIN must be an absolute HTTP(S) origin")
+        return value.rstrip("/")
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self):
+        if self.is_production:
+            if not self.public_base_url.startswith("https://"):
+                raise ValueError("Production PUBLIC_BASE_URL must use HTTPS")
+            secret = self.jwt_secret.get_secret_value()
+            if secret.startswith("development-only") or len(secret) < 32:
+                raise ValueError("JWT_SECRET must be a unique value of at least 32 characters")
+            if not self.twilio_configured or not self.gemini_configured:
+                raise ValueError("Twilio credentials and GOOGLE_API_KEY are required in production")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()
