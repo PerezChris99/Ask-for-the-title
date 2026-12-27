@@ -24,7 +24,8 @@ FLAG_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     "PRICE_TOO_LOW": (
         re.compile(
             r"\b(price|how much|cost|market value|market rate|below market|too cheap|"
-            r"cheaper than other plots|why is it so cheap)\b",
+            r"cheaper than other plots|why is it so cheap|"
+            r"why is (?:this|that|the) (?:plot|land|property) so cheap)\b",
             re.I,
         ),
     ),
