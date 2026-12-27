@@ -1,15 +1,22 @@
 """Validated application configuration; secrets are environment-only."""
 from functools import lru_cache
+from pathlib import Path
+import re
 from typing import Literal
 from urllib.parse import urlparse
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+ROOT_DIR = Path(__file__).resolve().parents[2]
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", case_sensitive=False, extra="ignore"
+        env_file=ROOT_DIR / ".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
     )
     app_env: Literal["development", "test", "staging", "production"] = "development"
     app_name: str = "Ask for the Title"
@@ -19,15 +26,19 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://asktitle:local-development-only@localhost:5432/asktitle"
     redis_url: str = "redis://localhost:6379/0"
     redis_session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+    call_retention_days: int = Field(default=90, ge=1, le=3650)
+    retention_interval_hours: int = Field(default=24, ge=1, le=168)
     twilio_account_sid: str | None = None
     twilio_auth_token: SecretStr | None = None
     twilio_phone_number: str | None = None
     google_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-4-hydrogen"
+    gemini_model: str = "gemini-3.8-flash"
     gemini_timeout_seconds: float = Field(default=1.2, ge=0.2, le=5.0)
     jwt_secret: SecretStr = SecretStr("development-only-change-this-secret-before-deploy")
     jwt_algorithm: str = "HS256"
     jwt_access_token_minutes: int = Field(default=60, ge=5, le=1440)
+    admin_email: str | None = None
+    admin_password_hash: str | None = None
     rate_limit_per_minute: int = Field(default=60, ge=1, le=600)
 
     @property
@@ -58,6 +69,13 @@ class Settings(BaseSettings):
             raise ValueError("ALLOWED_FRONTEND_ORIGIN must be an absolute HTTP(S) origin")
         return value.rstrip("/")
 
+    @field_validator("twilio_phone_number")
+    @classmethod
+    def validate_twilio_phone_number(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"\+[1-9]\d{7,14}", value):
+            raise ValueError("TWILIO_PHONE_NUMBER must be a valid E.164 number")
+        return value
+
     @model_validator(mode="after")
     def validate_production_secrets(self):
         if self.is_production:
@@ -66,8 +84,12 @@ class Settings(BaseSettings):
             secret = self.jwt_secret.get_secret_value()
             if secret.startswith("development-only") or len(secret) < 32:
                 raise ValueError("JWT_SECRET must be a unique value of at least 32 characters")
+            if "local-development-only" in self.database_url:
+                raise ValueError("Production DATABASE_URL must not use the development password")
             if not self.twilio_configured or not self.gemini_configured:
                 raise ValueError("Twilio credentials and GOOGLE_API_KEY are required in production")
+            if not self.admin_email or not self.admin_password_hash:
+                raise ValueError("ADMIN_EMAIL and ADMIN_PASSWORD_HASH are required in production")
         return self
 
 

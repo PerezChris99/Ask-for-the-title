@@ -1,0 +1,6 @@
+[
+  {"name":"caught-it","prompts":["Do you have the title?","Can I see the survey plan?","Who is the seller and can I see their ID?","Can I visit the land?"],"expected_ending":"CAUGHT_IT"},
+  {"name":"half-caught","prompts":["Do you have the title?","Can I see the survey plan?","What is the price?","Can I get a receipt?","Who owns it?","Can I meet the seller?"],"expected_ending":"HALF_CAUGHT"},
+  {"name":"scammed","prompts":["How much is the plot?","I will take it, send payment details."],"expected_ending":"SCAMMED"},
+  {"name":"walked-away","prompts":["I am not interested. I will walk away."],"expected_ending":"WALKED_AWAY"}
+]

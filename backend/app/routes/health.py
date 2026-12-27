@@ -1,9 +1,9 @@
 """Health and readiness probes."""
-from fastapi import APIRouter
+from fastapi import APIRouter, Response, status
 from sqlalchemy import text
 
 from app.db import engine
-from app.redis_client import redis_client, redis_available
+import app.redis_client as cache
 
 router = APIRouter(tags=["health"])
 
@@ -14,17 +14,21 @@ async def healthz() -> dict[str, str]:
 
 
 @router.get("/readyz")
-async def readyz() -> dict[str, object]:
-    database, cache = "ok", "ok" if redis_available else "degraded"
+async def readyz(response: Response) -> dict[str, object]:
+    database, redis = "ok", "ok" if cache.redis_available else "degraded"
     try:
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
     except Exception:
         database = "unavailable"
-    if redis_client is not None:
+    if cache.redis_client is not None:
         try:
-            await redis_client.ping()
+            await cache.redis_client.ping()
         except Exception:
-            cache = "unavailable"
-    status = "ok" if database == "ok" and cache == "ok" else "degraded"
-    return {"status": status, "database": database, "redis": cache}
+            redis = "unavailable"
+    elif cache.redis_available:
+        redis = "unavailable"
+    ok = database == "ok" and redis == "ok"
+    if not ok:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return {"status": "ok" if ok else "degraded", "database": database, "redis": redis}
