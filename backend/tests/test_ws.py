@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 import app.routes.ws as ws_route
 from app.main import app
-from app.schemas.session import CallPhase, SessionState
+from app.schemas.session import CallPhase, EndingCode, SessionState
 from app.services.flag_service import initialise_flags
 
 
@@ -90,9 +90,14 @@ def test_relay_ignores_partial_prompts_and_preserves_state_on_interrupt(monkeypa
             assert second_reply["type"] == "text"
             assert "seller" in second_reply["token"]
 
-    state = states["CA-relay-test"]
-    assert state.turns == 2
-    assert state.phase == CallPhase.QUESTIONING
-    assert state.flags["NO_SURVEY"] is True
-    assert state.flags["NO_SELLER_ID"] is True
-    assert "This partial transcript" not in str(state.model_dump())
+            # Inspect state before the test client closes the socket. A real
+            # disconnect is deliberately treated as WALKED_AWAY by the app.
+            state = states["CA-relay-test"]
+            assert state.turns == 2
+            assert state.phase == CallPhase.QUESTIONING
+            assert state.flags["NO_SURVEY"] is True
+            assert state.flags["NO_SELLER_ID"] is True
+            assert "This partial transcript" not in str(state.model_dump())
+
+    assert state.phase == CallPhase.ENDED
+    assert state.ending == EndingCode.WALKED_AWAY
