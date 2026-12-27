@@ -48,11 +48,13 @@ async def lifespan(_: FastAPI):
             async with engine.connect() as connection:
                 await connection.execute(text("SELECT 1"))
             database_ready = True
-        except Exception:
+        except Exception as exc:
             database_ready = False
             logger.exception("database_startup_check_failed")
             if settings.is_production:
-                raise RuntimeError("PostgreSQL is required before accepting production traffic")
+                raise RuntimeError(
+                    "PostgreSQL is required before accepting production traffic"
+                ) from exc
         if database_ready:
             if settings.is_production:
                 await delete_expired_call_data()
