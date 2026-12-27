@@ -19,8 +19,8 @@ RUN pip install --no-cache-dir ./backend
 COPY backend/app ./app
 COPY backend/alembic ./alembic
 COPY backend/alembic.ini ./alembic.ini
-# Vite emits its production bundle to frontend/dist.
-COPY --from=frontend-builder /workspace/frontend/dist ./app/static
+# Vite writes directly to backend/app/static through its configured outDir.
+COPY --from=frontend-builder /workspace/backend/app/static ./app/static
 
 USER app
 EXPOSE 8000
