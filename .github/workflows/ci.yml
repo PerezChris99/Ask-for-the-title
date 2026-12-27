@@ -37,6 +37,9 @@ jobs:
       - name: Ruff lint
         working-directory: backend
         run: ruff check app tests
+      - name: Ruff formatting
+        working-directory: backend
+        run: ruff format --check app tests
 
   backend-tests:
     name: Backend tests (Python ${{ matrix.python-version }})
