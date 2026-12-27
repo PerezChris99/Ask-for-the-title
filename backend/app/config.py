@@ -54,6 +54,16 @@ class Settings(BaseSettings):
     def gemini_configured(self) -> bool:
         return bool(self.google_api_key and self.google_api_key.get_secret_value())
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalise_async_database_url(cls, value: str) -> str:
+        """Accept managed PostgreSQL URLs and enforce the asyncpg SQLAlchemy driver."""
+        if value.startswith("postgres://"):
+            return "postgresql+asyncpg://" + value.removeprefix("postgres://")
+        if value.startswith("postgresql://"):
+            return "postgresql+asyncpg://" + value.removeprefix("postgresql://")
+        return value
+
     @field_validator("public_base_url")
     @classmethod
     def validate_public_base_url(cls, value: str) -> str:
