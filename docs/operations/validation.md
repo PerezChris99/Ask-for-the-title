@@ -2,14 +2,15 @@
 
 ## Current verified CI result
 
-GitHub Actions run **#131** (run ID `52229724709`) passed on commit
-`3f6a0e30cf4f4de42ddd20c5f1db6cae408a9400`, the current head of PR #3.
+GitHub Actions run **#145** (run ID `52230903969`) passed on PR #4 head
+`0894cd008eaf38dee856285cd55d178a55b69cd6`, which was merged into main by
+PR #4.
 
 All six jobs passed:
 
 - Ruff lint and formatting on Python 3.11.
 - Ruff lint and formatting on Python 3.12.
-- PostgreSQL 16 migration and backend tests on Python 3.11: **45 passed**.
+- PostgreSQL 16 migration and backend tests on Python 3.11: **47 passed**.
 - PostgreSQL 16 migration and backend tests on Python 3.12: **45 passed**.
 - Frontend locked dependency install and production Vite build on Node.js 22.
 - Docker Compose validation and multi-stage production Docker image build.
@@ -47,10 +48,11 @@ credentials; never point the test suite at production data.
 
 ## Render deployment state
 
-The root `render.yaml` Blueprint is committed and a Blueprint object exists
-in the connected Render workspace. Its initial plan was blocked with
-`need_payment_info` for the paid web, PostgreSQL and Key Value resources.
-No application resources have been provisioned and no service is deployed.
+The root `render.yaml` Blueprint is committed and its YAML schema now passes
+Render validation. A Blueprint object exists in the connected Render
+workspace. Its resource plan is blocked with `need_payment_info` for the paid
+web, PostgreSQL and Key Value resources. No application resources have been
+provisioned and no service is deployed.
 
 Production deployment still requires Twilio Account SID, auth token and E.164
 phone number; a Google API key; administrator email and password hash; an
