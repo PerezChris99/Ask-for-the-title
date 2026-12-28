@@ -7,7 +7,6 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /readyz
-    maxShutdownDelaySeconds: 120
     autoDeployTrigger: checksPass
     envVars:
       - key: APP_ENV
@@ -71,7 +70,6 @@ databases:
   - name: ask-for-the-title-db
     region: frankfurt
     plan: free
-    diskSizeGB: 1
     postgresMajorVersion: "16"
     databaseName: asktitle
     user: asktitle
