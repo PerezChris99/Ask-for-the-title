@@ -34,6 +34,7 @@ def test_walk_away_and_agreement_detection():
     assert not is_walk_away("Can I see the title?")
     assert is_agreement_to_pay("I will take it, send payment details.")
     assert is_agreement_to_pay("I will pay today.")
+    assert is_agreement_to_pay("Send me the account.")
     assert not is_agreement_to_pay("I want to think about it.")
 
 
@@ -68,6 +69,8 @@ def test_cash_only_check_requires_payment_safeguard_language():
         "I will pay only after verification.",
         "I could pay when the survey is confirmed.",
         "I want to check the documents before I pay.",
+        "Send me the payment details after the title is checked.",
+        "Let me send the money once the survey is confirmed.",
     ],
 )
 def test_conditional_payment_is_not_a_commitment_to_pay(utterance):
