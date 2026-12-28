@@ -5,8 +5,8 @@ from pathlib import Path
 
 from app.config import settings
 from app.schemas.session import EndingCode, SessionState
-from app.services.flag_service import FLAG_DESCRIPTIONS, FLAG_LABELS
 from app.services.adk_service import run_agent_text
+from app.services.flag_service import FLAG_DESCRIPTIONS, FLAG_LABELS
 
 logger = logging.getLogger(__name__)
 _PROMPT = (Path(__file__).resolve().parents[1] / "prompts" / "debrief.txt").read_text()

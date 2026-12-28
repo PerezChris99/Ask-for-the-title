@@ -117,3 +117,24 @@ async def test_adk_timeout_closes_stream_and_still_deletes_session(monkeypatch):
 
     assert runner.stream_closed is True
     assert len(runner.session_service.deleted) == 1
+
+@pytest.mark.asyncio
+async def test_adk_runner_builds_with_explicit_api_key_and_closes(monkeypatch):
+    from google.adk.runners import InMemoryRunner
+
+    monkeypatch.setattr(settings, "google_api_key", SecretStr("test-key"))
+    adk_service._RUNNERS.clear()
+
+    runner = adk_service._get_runner(
+        "broker",
+        "You are a fictional character.",
+        0.82,
+        140,
+    )
+
+    assert isinstance(runner, InMemoryRunner)
+    assert runner.app_name == "ask_for_title_broker"
+    assert runner.app.root_agent.name == "ask_for_title_broker"
+
+    await adk_service.close_adk_runners()
+    assert adk_service._RUNNERS == {}
