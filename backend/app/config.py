@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://asktitle:local-development-only@localhost:5432/asktitle"
     redis_url: str = "redis://localhost:6379/0"
     redis_session_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+    db_pool_size: int = Field(default=5, ge=1, le=20)
+    db_max_overflow: int = Field(default=2, ge=0, le=20)
     call_retention_days: int = Field(default=90, ge=1, le=3650)
     retention_interval_hours: int = Field(default=24, ge=1, le=168)
     twilio_account_sid: str | None = None
