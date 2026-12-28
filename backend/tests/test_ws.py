@@ -142,3 +142,57 @@ async def test_sms_failure_does_not_abort_locked_voice_debrief(monkeypatch):
     assert sent_messages[-1]["type"] == "end"
     assert state.phase == CallPhase.ENDED
     assert state.sms_sent is False
+
+
+
+@pytest.mark.asyncio
+async def test_locked_debrief_is_preserved_when_relay_disconnects_before_playback(monkeypatch):
+    state = SessionState(
+        call_sid="CA-reconnect-debrief",
+        ending=EndingCode.CAUGHT_IT,
+        debrief_text="You caught the warning signs. Ask for the title first.",
+        phase=CallPhase.DEBRIEF,
+    )
+    saved = []
+
+    async def fake_save(session):
+        saved.append(session.model_copy(deep=True))
+
+    monkeypatch.setattr(ws_route, "save_session", fake_save)
+
+    async def wait_for_playback():
+        await ws_route.asyncio.Event().wait()
+
+    ending_task = ws_route.asyncio.create_task(wait_for_playback())
+    await ws_route.asyncio.sleep(0)
+
+    await ws_route._preserve_locked_debrief_on_disconnect(state, ending_task)
+
+    with pytest.raises(ws_route.asyncio.CancelledError):
+        await ending_task
+
+    assert state.phase == CallPhase.DEBRIEF
+    assert saved[-1].ending == EndingCode.CAUGHT_IT
+    assert saved[-1].debrief_text == state.debrief_text
+    assert saved[-1].phase == CallPhase.DEBRIEF
+
+
+@pytest.mark.asyncio
+async def test_completed_call_remains_ended_after_websocket_disconnect(monkeypatch):
+    state = SessionState(
+        call_sid="CA-completed-call",
+        ending=EndingCode.CAUGHT_IT,
+        debrief_text="Debrief complete.",
+        phase=CallPhase.ENDED,
+    )
+    saved = []
+
+    async def fake_save(session):
+        saved.append(session.model_copy(deep=True))
+
+    monkeypatch.setattr(ws_route, "save_session", fake_save)
+
+    await ws_route._preserve_locked_debrief_on_disconnect(state, None)
+
+    assert state.phase == CallPhase.ENDED
+    assert saved[-1].phase == CallPhase.ENDED
