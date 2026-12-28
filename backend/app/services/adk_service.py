@@ -95,9 +95,7 @@ async def run_agent_text(
                 content = getattr(event, "content", None)
                 parts = getattr(content, "parts", None) or []
                 response_text = "".join(
-                    part.text
-                    for part in parts
-                    if getattr(part, "text", None) and not getattr(part, "thought", False)
+                    part.text for part in parts if getattr(part, "text", None) and not getattr(part, "thought", False)
                 )
                 return response_text.strip()
         return ""

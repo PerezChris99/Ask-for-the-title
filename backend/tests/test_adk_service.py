@@ -118,6 +118,7 @@ async def test_adk_timeout_closes_stream_and_still_deletes_session(monkeypatch):
     assert runner.stream_closed is True
     assert len(runner.session_service.deleted) == 1
 
+
 @pytest.mark.asyncio
 async def test_adk_runner_builds_with_explicit_api_key_and_closes(monkeypatch):
     from google.adk.runners import InMemoryRunner
