@@ -3,7 +3,7 @@ services:
     name: ask-for-the-title
     runtime: docker
     region: frankfurt
-    plan: 1c-2g
+    plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /readyz
@@ -26,6 +26,10 @@ services:
           type: keyvalue
           name: ask-for-the-title-cache
           property: connectionString
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "2"
       - key: REDIS_SESSION_TTL_SECONDS
         value: "3600"
       - key: CALL_RETENTION_DAYS
@@ -60,16 +64,15 @@ services:
   - type: keyvalue
     name: ask-for-the-title-cache
     region: frankfurt
-    plan: 256mb
+    plan: free
     maxmemoryPolicy: noeviction
-    persistenceMode: journal-snapshot
     ipAllowList: []
 
 databases:
   - name: ask-for-the-title-db
     region: frankfurt
-    plan: 0.5c-1g
-    diskSizeGB: 15
+    plan: free
+    diskSizeGB: 1
     postgresMajorVersion: "16"
     databaseName: asktitle
     user: asktitle

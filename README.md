@@ -316,17 +316,19 @@ Docker image. See [docs/operations/validation.md](docs/operations/validation.md)
 ## Deployment and current submission readiness
 
 The repository includes a Render Blueprint at [render.yaml](render.yaml). It
-describes a Docker web service, managed PostgreSQL and a persistent Key Value
-store in Frankfurt. The service uses `/readyz` for health checks, runs Alembic
-migrations as a pre-deploy command, derives its public origin from Render's
-`RENDER_EXTERNAL_URL`, and uses the platform's `PORT`.
+describes a single Docker web service, PostgreSQL database and Key Value store
+in Frankfurt, all on Render's **Free** compute plan for trial deployment. The
+service uses `/readyz` for health checks, runs Alembic migrations before
+release, derives its public origin from `RENDER_EXTERNAL_URL`, and listens on
+Render's `PORT`.
 
-**The Render Blueprint is prepared, but the service is not deployed.** The first
-Blueprint plan in the connected Render workspace was blocked by
-`need_payment_info` for the paid web, PostgreSQL and Key Value resources. No
-resources were provisioned. The application also requires real Twilio and
-Google credentials, administrator credentials, an approved retention period
-and the operator's legal/privacy contact before production startup.
+**The free Blueprint is prepared but not deployed.** This profile is for
+short-lived testing only: the web service sleeps after 15 minutes without
+traffic, free PostgreSQL expires after 30 days, and free Key Value is
+memory-only. It is not an always-on or durable production environment. Follow
+[the Render free deployment guide](docs/operations/render-deployment.md) before
+creating the resources. Twilio and Google API usage can incur separate
+provider charges even when Render hosting is free.
 
 | Submission item | Current state |
 |---|---|
@@ -334,7 +336,7 @@ and the operator's legal/privacy contact before production startup.
 | MIT licence at repository root | Ready. |
 | Judge-facing project description and architecture | Documented here. |
 | Local application and automated CI | Implemented; see CI status above. |
-| Render Blueprint | Committed; first provisioning plan blocked by workspace billing setup. |
+| Render Blueprint | Free-tier configuration committed; resources not yet provisioned. |
 | Live phone number / outbound-call trigger | Not configured. |
 | Real call, reconnect and handset SMS verification | Not completed. |
 | Public YouTube demo under three minutes | Not recorded/uploaded. |
@@ -359,7 +361,7 @@ and [docs/hackathon/requirements.md](docs/hackathon/requirements.md).
 - [Four endings](docs/product/endings.md)
 - [Twilio setup](docs/operations/twilio-setup.md)
 - [Deployment](docs/operations/deployment.md)
-- [Render deployment](docs/operations/render-deployment.md)
+- [Render free deployment and setup guide](docs/operations/render-deployment.md)
 - [Security hardening](docs/operations/hardening.md)
 - [Data retention](docs/operations/retention.md)
 - [Load-test methodology](docs/operations/load-test.md)
