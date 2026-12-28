@@ -1,5 +1,5 @@
-import pytest
 from fastapi.testclient import TestClient
+import pytest
 
 import app.routes.ws as ws_route
 from app.main import app
