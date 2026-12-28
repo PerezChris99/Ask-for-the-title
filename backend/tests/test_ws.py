@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 import app.routes.ws as ws_route
@@ -103,9 +104,8 @@ def test_relay_ignores_partial_prompts_and_preserves_state_on_interrupt(monkeypa
     assert state.ending == EndingCode.WALKED_AWAY
 
 
-def test_sms_failure_does_not_abort_locked_voice_debrief(monkeypatch):
-    import pytest
-
+@pytest.mark.asyncio
+async def test_sms_failure_does_not_abort_locked_voice_debrief(monkeypatch):
     state = SessionState(
         call_sid="CA-sms-failure-test",
         ending=EndingCode.CAUGHT_IT,
@@ -124,11 +124,7 @@ def test_sms_failure_does_not_abort_locked_voice_debrief(monkeypatch):
     monkeypatch.setattr(ws_route, "save_session", no_op)
     monkeypatch.setattr(ws_route, "send_checklist_sms", fail_sms)
 
-    async def run():
-        result = await ws_route._complete_locked_ending(state, websocket=None)
-        assert result is None
-        assert state.phase == CallPhase.ENDED
-        assert state.sms_sent is False
-
-    import asyncio
-    asyncio.run(run())
+    result = await ws_route._complete_locked_ending(state, websocket=None)
+    assert result is None
+    assert state.phase == CallPhase.ENDED
+    assert state.sms_sent is False
