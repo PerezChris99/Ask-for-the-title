@@ -258,8 +258,8 @@ With PostgreSQL and Redis available, from the repository root:
 ```bash
 cd backend
 python -m pip install -e ".[dev]"
-ruff check app tests *.py scripts
-ruff format --check app tests *.py scripts
+ruff check app tests scripts
+ruff format --check app tests scripts
 alembic upgrade head
 pytest -q
 ```
