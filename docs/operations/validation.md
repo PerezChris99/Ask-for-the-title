@@ -2,16 +2,17 @@
 
 ## Current verified CI result
 
-GitHub Actions run **#145** (run ID `52230903969`) passed on PR #4 head
-`0894cd008eaf38dee856285cd55d178a55b69cd6`, which was merged into main by
-PR #4.
+GitHub Actions run **#154** (run ID `52234016968`) passed on PR #5 head
+`4bda861e42ee2c2078c08355ef1b0ed611732163`, which integrated Google ADK and
+was merged into main by PR #5 (merge commit
+`bc56df21273620aab7f692391457c2d25a11ccb3`).
 
 All six jobs passed:
 
 - Ruff lint and formatting on Python 3.11.
 - Ruff lint and formatting on Python 3.12.
-- PostgreSQL 16 migration and backend tests on Python 3.11: **47 passed**.
-- PostgreSQL 16 migration and backend tests on Python 3.12: **45 passed**.
+- PostgreSQL 16 migration and backend tests on Python 3.11: **50 passed**.
+- PostgreSQL 16 migration and backend tests on Python 3.12: **50 passed**.
 - Frontend locked dependency install and production Vite build on Node.js 22.
 - Docker Compose validation and multi-stage production Docker image build.
 
@@ -19,9 +20,13 @@ The backend test jobs use disposable PostgreSQL 16 and Redis 7 services. The
 frontend and Docker image both use the committed `frontend/package-lock.json`
 via `npm ci`. The main workflow is `.github/workflows/ci.yml`.
 
-The current CI result verifies automated application checks and container
-packaging. It does not establish PSTN call behaviour, SMS carrier delivery,
-Gemini response quality or live concurrent-call capacity.
+The run also installed the pinned `google-adk==2.17.1` dependency and
+tested ADK runner construction, final-response extraction, timeout cancellation
+and temporary-session cleanup on both Python versions. This does not make a
+live Gemini API request. CI verifies automated application checks and
+container packaging; it does not establish PSTN call behaviour, SMS carrier
+delivery, live Gemini response quality or latency, or live concurrent-call
+capacity.
 
 ## Run checks locally
 
