@@ -294,9 +294,8 @@ Docker image. See [docs/validation.md](docs/validation.md).
   — exercise concurrent WebSocket sessions against a test deployment. This is a
   protocol simulation, **not** a test of 20 real Twilio/PSTN calls, carrier
   behaviour or real SMS delivery.
-- `python backend/scripts/cleanup_retention.py` — run application retention
-  cleanup once (run from the repository root with the backend package
-  installed, or from the backend directory).
+- From the backend directory, `python scripts/cleanup_retention.py` — run
+  application retention cleanup once.
 
 ## API and web routes
 
