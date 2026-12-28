@@ -36,10 +36,10 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Ruff lint
         working-directory: backend
-        run: ruff check app tests *.py
+        run: ruff check app tests scripts
       - name: Ruff formatting
         working-directory: backend
-        run: ruff format --check app tests *.py
+        run: ruff format --check app tests scripts
 
   backend-tests:
     name: Backend tests (Python ${{ matrix.python-version }})
@@ -105,7 +105,7 @@ jobs:
           node-version: "22"
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build frontend
         working-directory: frontend
         run: npm run build

@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 import app.routes.ws as ws_route
@@ -101,3 +102,43 @@ def test_relay_ignores_partial_prompts_and_preserves_state_on_interrupt(monkeypa
 
     assert state.phase == CallPhase.ENDED
     assert state.ending == EndingCode.WALKED_AWAY
+
+
+@pytest.mark.asyncio
+async def test_sms_failure_does_not_abort_locked_voice_debrief(monkeypatch):
+    state = SessionState(
+        call_sid="CA-sms-failure-test",
+        ending=EndingCode.CAUGHT_IT,
+        debrief_text="You caught the warning signs. Ask for the title first.",
+        phase=CallPhase.DEBRIEF,
+    )
+
+    async def no_op(*args, **kwargs):
+        return None
+
+    async def fail_sms(*args, **kwargs):
+        raise RuntimeError("Twilio is unavailable")
+
+    sent_messages = []
+
+    class FakeWebSocket:
+        async def send_json(self, message):
+            sent_messages.append(message)
+
+    async def no_sleep(_seconds):
+        return None
+
+    monkeypatch.setattr(ws_route.asyncio, "sleep", no_sleep)
+    monkeypatch.setattr(ws_route, "persist_flags", no_op)
+    monkeypatch.setattr(ws_route, "persist_ending", no_op)
+    monkeypatch.setattr(ws_route, "save_session", no_op)
+    monkeypatch.setattr(ws_route, "send_checklist_sms", fail_sms)
+
+    ending_task = await ws_route._complete_locked_ending(state, websocket=FakeWebSocket())
+    assert ending_task is not None
+    assert sent_messages[0]["type"] == "text"
+    assert "You caught the warning signs" in sent_messages[0]["token"]
+    await ending_task
+    assert sent_messages[-1]["type"] == "end"
+    assert state.phase == CallPhase.ENDED
+    assert state.sms_sent is False

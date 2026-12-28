@@ -23,9 +23,10 @@ FLAG_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     ),
     "PRICE_TOO_LOW": (
         re.compile(
-            r"\b(price|how much|cost|market value|market rate|below market|too cheap|"
-            r"cheaper than other plots|why is it so cheap|"
-            r"why is (?:this|that|the) (?:plot|land|property) so cheap)\b",
+            r"\b(market value|market rate|below (?:the )?market|underpriced|too cheap|"
+            r"cheaper than (?:other|similar|nearby)|why is (?:this|that|the) "
+            r"(?:plot|land|property) so cheap|price seems (?:low|cheap)|"
+            r"unusually cheap|price (?:is )?(?:too )?low)\b",
             re.I,
         ),
     ),
@@ -46,8 +47,9 @@ FLAG_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     ),
     "CASH_ONLY": (
         re.compile(
-            r"\b(receipt|bank(?: transfer| payment)?|after verification|after we verify|"
-            r"pay after verifying|pay later|cash(?: only)?|mobile money)\b",
+            r"\b(receipt|bank transfer|bank payment|after verification|after we verify|"
+            r"pay after verifying|payment after (?:the )?(?:title|survey|verification)|"
+            r"pay later|cash only|cash payment|mobile money)\b",
             re.I,
         ),
     ),
@@ -82,8 +84,20 @@ def is_walk_away(text: str) -> bool:
 
 
 def is_agreement_to_pay(text: str) -> bool:
-    pattern = (
-        r"\b(i will pay|i'll pay|i can pay|send the account|send payment details|"
-        r"i will take it|i'll take it|let me send the money|i am paying|i'm paying)\b"
+    normalized = text or ""
+    conditional = re.search(
+        r"\b(i (?:will|can|could|would) pay|i'll pay|payment|"
+        r"send (?:me )?(?:the )?(?:account|payment details)|"
+        r"let me send (?:the )?money)\s+(?:only\s+)?(?:after|once|when|if)\b",
+        normalized,
+        re.I,
     )
-    return bool(re.search(pattern, text or "", re.I))
+    if conditional:
+        return False
+    commitment = (
+        r"\b(i will pay|i'll pay|i am paying|i'm paying|"
+        r"send (?:me )?(?:the )?(?:account|payment details)|"
+        r"i will take it|i'll take it|let me send the money|"
+        r"i will buy it|i'll buy it|i am buying it|i'm buying it)\b"
+    )
+    return bool(re.search(commitment, normalized, re.I))

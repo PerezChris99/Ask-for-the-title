@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     app_name: str = "Ask for the Title"
     log_level: str = "INFO"
     public_base_url: str = "http://localhost:8000"
+    render_external_url: str | None = None
     allowed_frontend_origin: str = "http://localhost:5173"
     database_url: str = "postgresql+asyncpg://asktitle:local-development-only@localhost:5432/asktitle"
     redis_url: str = "redis://localhost:6379/0"
@@ -89,12 +90,23 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self):
+        if self.render_external_url:
+            parsed_external_url = urlparse(self.render_external_url)
+            if parsed_external_url.scheme != "https" or not parsed_external_url.netloc:
+                raise ValueError("RENDER_EXTERNAL_URL must be an absolute HTTPS URL")
+            render_origin = self.render_external_url.rstrip("/")
+            if self.public_base_url == "http://localhost:8000":
+                self.public_base_url = render_origin
+            if self.allowed_frontend_origin == "http://localhost:5173":
+                self.allowed_frontend_origin = render_origin
+
         if self.is_production:
             if not self.public_base_url.startswith("https://"):
                 raise ValueError("Production PUBLIC_BASE_URL must use HTTPS")
             secret = self.jwt_secret.get_secret_value()
-            if secret.startswith("development-only") or len(secret) < 32:
-                raise ValueError("JWT_SECRET must be a unique value of at least 32 characters")
+            placeholder_prefixes = ("development-only", "replace-with", "change-me", "changeme", "example")
+            if len(secret) < 32 or secret.casefold().startswith(placeholder_prefixes):
+                raise ValueError("JWT_SECRET must be a unique, non-placeholder value of at least 32 characters")
             if "local-development-only" in self.database_url:
                 raise ValueError("Production DATABASE_URL must not use the development password")
             if not self.twilio_configured or not self.gemini_configured:
