@@ -62,7 +62,7 @@ services:
     region: frankfurt
     plan: 256mb
     maxmemoryPolicy: noeviction
-    persistenceMode: journal_snapshot
+    persistenceMode: journal-snapshot
     ipAllowList: []
 
 databases:
