@@ -39,27 +39,17 @@ def test_walk_away_and_agreement_detection():
 
 
 def test_property_site_visit_and_price_challenge():
-    assert "NO_SITE_VISIT" in {
-        m.code for m in classify_utterance("Can I inspect the property?")
-    }
-    assert "PRICE_TOO_LOW" in {
-        m.code for m in classify_utterance("Why is this plot so cheap?")
-    }
+    assert "NO_SITE_VISIT" in {m.code for m in classify_utterance("Can I inspect the property?")}
+    assert "PRICE_TOO_LOW" in {m.code for m in classify_utterance("Why is this plot so cheap?")}
 
 
 def test_plain_price_question_is_not_a_price_risk_check():
-    assert "PRICE_TOO_LOW" not in {
-        m.code for m in classify_utterance("How much is the plot?")
-    }
+    assert "PRICE_TOO_LOW" not in {m.code for m in classify_utterance("How much is the plot?")}
 
 
 def test_cash_only_check_requires_payment_safeguard_language():
-    assert "CASH_ONLY" not in {
-        m.code for m in classify_utterance("My bank is near the property.")
-    }
-    assert "CASH_ONLY" in {
-        m.code for m in classify_utterance("Can I use a bank transfer after verification?")
-    }
+    assert "CASH_ONLY" not in {m.code for m in classify_utterance("My bank is near the property.")}
+    assert "CASH_ONLY" in {m.code for m in classify_utterance("Can I use a bank transfer after verification?")}
 
 
 @pytest.mark.parametrize(
