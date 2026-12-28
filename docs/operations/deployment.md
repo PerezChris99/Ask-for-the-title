@@ -38,11 +38,11 @@ http://localhost:8000/debrief; health endpoints are /healthz and /readyz.
   broad public use.
 - Verify /readyz returns HTTP 200 before configuring the Twilio number.
 
-The Docker image starts Uvicorn. The Render Blueprint runs
-`alembic upgrade head` as a pre-deploy command before releasing the new
-service. For another hosting platform, run Alembic as a single release
-migration job before starting application instances; do not let multiple
-replicas race to apply schema changes.
+The Docker image runs `alembic upgrade head` in its container entrypoint
+before starting Uvicorn. This is compatible with Render Free, where Render's
+`preDeployCommand` feature is unavailable. For another hosting platform, run
+Alembic as a single release migration job before starting application
+instances; do not let multiple replicas race to apply schema changes.
 
 ## Administrator password
 

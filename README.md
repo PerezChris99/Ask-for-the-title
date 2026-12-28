@@ -318,8 +318,7 @@ Docker image. See [docs/operations/validation.md](docs/operations/validation.md)
 The repository includes a Render Blueprint at [render.yaml](render.yaml). It
 describes a single Docker web service, PostgreSQL database and Key Value store
 in Frankfurt, all on Render's **Free** compute plan for trial deployment. The
-service uses `/readyz` for health checks, runs Alembic migrations before
-release, derives its public origin from `RENDER_EXTERNAL_URL`, and listens on
+service uses `/readyz` for health checks, runs Alembic migrations in the container entrypoint before Uvicorn starts (compatible with Render Free), derives its public origin from `RENDER_EXTERNAL_URL`, and listens on
 Render's `PORT`.
 
 **The free Blueprint is prepared but not deployed.** This profile is for
