@@ -23,6 +23,14 @@ backend. The listed platform choices are:
 Ask for the Title uses Programmable Voice and Conversation Relay, with a
 FastAPI backend and Google Gemini.
 
+Entrants must meet the event's eligibility terms (including being at least the
+age of majority where they live) and have an eligible Twilio account. A project
+must be newly created during the event submission period or be significantly
+modified after the period begins on December 1, 2026. If it existed earlier,
+the Devpost description must explain the substantial changes made during the
+hackathon. Use third-party SDKs, APIs, assets and media only with the rights and
+permissions required by their licences and terms.
+
 ## Submission checklist
 
 | Requirement | What the entrant must provide | Project status |
