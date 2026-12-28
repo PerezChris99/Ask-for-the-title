@@ -144,7 +144,6 @@ async def test_sms_failure_does_not_abort_locked_voice_debrief(monkeypatch):
     assert state.sms_sent is False
 
 
-
 @pytest.mark.asyncio
 async def test_locked_debrief_is_preserved_when_relay_disconnects_before_playback(monkeypatch):
     state = SessionState(
