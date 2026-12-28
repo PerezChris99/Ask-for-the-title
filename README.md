@@ -66,7 +66,7 @@ A flag means the caller raised the corresponding question in the completed trans
 | `CASH_ONLY` | Ask for a documented, verifiable payment process and receipt. |
 | `SELLER_NOT_PRESENT` | Ask to meet or speak directly with the actual owner. |
 
-Each category can be caught once per call. The classification rules are deterministic and independently testable. See [the red-flag model](docs/red-flags.md).
+Each category can be caught once per call. The classification rules are deterministic and independently testable. See [the red-flag model](docs/product/red-flags.md).
 
 ## The four outcomes
 
@@ -77,7 +77,7 @@ Each category can be caught once per call. The classification rules are determin
 | `SCAMMED` | Zero or one check caught and the caller explicitly agrees to pay. | The simulation shows the risk of agreeing before checking enough. |
 | `WALKED_AWAY` | The caller explicitly walks away, or the call disconnects before another outcome condition applies. | Ending the conversation is a valid safety choice. |
 
-The ending is locked once. These are game outcomes in a fictional training scenario, not classifications of a real person or transaction. The exact decision logic is in [docs/endings.md](docs/endings.md).
+The ending is locked once. These are game outcomes in a fictional training scenario, not classifications of a real person or transaction. The exact decision logic is in [docs/product/endings.md](docs/product/endings.md).
 
 ## Architecture and technical implementation
 
@@ -283,7 +283,7 @@ docker build --tag ask-for-the-title:local .
 
 GitHub Actions runs these checks on Python 3.11 and 3.12, builds the frontend
 with Node.js 22, validates PostgreSQL migrations and builds the production
-Docker image. See [docs/validation.md](docs/validation.md).
+Docker image. See [docs/operations/validation.md](docs/operations/validation.md).
 
 ### Development utilities
 
@@ -344,31 +344,31 @@ No live call, SMS delivery, measured latency, 20-call PSTN benchmark or public
 deployment is claimed by this repository. Complete the items above before
 submitting it as a working live phone experience.
 
-See [docs/render-deployment.md](docs/render-deployment.md),
-[docs/deployment.md](docs/deployment.md), [docs/twilio-setup.md](docs/twilio-setup.md)
+See [docs/operations/render-deployment.md](docs/operations/render-deployment.md),
+[docs/operations/deployment.md](docs/operations/deployment.md), [docs/operations/twilio-setup.md](docs/operations/twilio-setup.md)
 and [docs/hackathon/requirements.md](docs/hackathon/requirements.md).
 
 ## Project documentation
 
-- [Architecture](docs/architecture.md)
-- [Call flow](docs/flow.md)
-- [Broker character and prompts](docs/character.md)
-- [Eight red flags](docs/red-flags.md)
-- [Four endings](docs/endings.md)
-- [Twilio setup](docs/twilio-setup.md)
-- [Deployment](docs/deployment.md)
-- [Render deployment](docs/render-deployment.md)
-- [Security hardening](docs/hardening.md)
-- [Data retention](docs/retention.md)
-- [Load-test methodology](docs/load-test.md)
-- [Validation evidence and limitations](docs/validation.md)
+- [Architecture](docs/product/architecture.md)
+- [Call flow](docs/product/flow.md)
+- [Broker character and prompts](docs/product/character.md)
+- [Eight red flags](docs/product/red-flags.md)
+- [Four endings](docs/product/endings.md)
+- [Twilio setup](docs/operations/twilio-setup.md)
+- [Deployment](docs/operations/deployment.md)
+- [Render deployment](docs/operations/render-deployment.md)
+- [Security hardening](docs/operations/hardening.md)
+- [Data retention](docs/operations/retention.md)
+- [Load-test methodology](docs/operations/load-test.md)
+- [Validation evidence and limitations](docs/operations/validation.md)
 - [Hackathon rules and judging checklist](docs/hackathon/requirements.md)
 - [Demo video plan](docs/hackathon/demo-script.md)
 - [Devpost case-study draft](docs/hackathon/submission-story.md)
-- [Design and technical decisions](docs/decisions.md)
-- [Problems found and fixes](docs/problems.md)
-- [Outstanding work](docs/backlog.md)
-- [Credits](docs/credits.md)
+- [Design and technical decisions](docs/engineering/decisions.md)
+- [Problems found and fixes](docs/engineering/problems.md)
+- [Outstanding work](docs/engineering/backlog.md)
+- [Credits](docs/engineering/credits.md)
 
 ## Licence
 
