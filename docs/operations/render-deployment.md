@@ -45,10 +45,15 @@ Generate the administrator password hash with
 `python backend/scripts/hash_password.py`. Do not put a plaintext password,
 Twilio token, Gemini key or other secret in Git or render.yaml.
 
+Because this Blueprint object has already been created, Render will not
+re-prompt for `sync: false` values on subsequent Blueprint updates. After the
+resources are provisioned, enter the missing Twilio, Google, administrator and
+retention values manually on the web service Environment page.
+
 A custom domain can be attached after its owner and DNS are confirmed. When
-using one, set PUBLIC_BASE_URL and ALLOWED_FRONTEND_ORIGIN to the exact
-HTTPS origin for that domain; otherwise the app derives the default onrender
-origin from RENDER_EXTERNAL_URL.
+using one, set PUBLIC_BASE_URL and ALLOWED_FRONTEND_ORIGIN to the exact HTTPS
+origin for that domain; otherwise the app derives the default onrender origin
+from RENDER_EXTERNAL_URL.
 
 ## Current account state
 
