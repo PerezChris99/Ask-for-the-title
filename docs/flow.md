@@ -34,8 +34,9 @@ ending and the list of caught/missed checks.
 | `CAUGHT_IT` | Four or more distinct checks caught |
 | `HALF_CAUGHT` | Two or three checks caught after at least six caller turns |
 | `SCAMMED` | Zero or one check caught and caller explicitly agrees to pay |
-| `WALKED_AWAY` | Caller explicitly ends the conversation |
+| `WALKED_AWAY` | Caller explicitly walks away or disconnects before another outcome condition is met |
 
-A call may disconnect before an ending is selected. The server then records
-`WALKED_AWAY` so the call still receives an out-of-character debrief and the
-SMS checklist when the caller number is available.
+A disconnect is evaluated against the same ending rules first. If no other
+ending condition applies, the server records `WALKED_AWAY`. A locked ending
+remains locked across reconnects; the debrief and checklist attempt can be
+replayed from the stored state.
