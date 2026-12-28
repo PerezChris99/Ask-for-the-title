@@ -1,3 +1,6 @@
+import pytest
+from pydantic import SecretStr, ValidationError
+
 from app.config import Settings
 
 
@@ -37,9 +40,6 @@ def test_explicit_public_urls_are_not_overwritten_by_render_default():
 
 
 def test_production_rejects_example_jwt_secret():
-    import pytest
-    from pydantic import SecretStr, ValidationError
-
     with pytest.raises(ValidationError, match="JWT_SECRET"):
         Settings(
             app_env="production",
