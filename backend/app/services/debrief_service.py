@@ -1,12 +1,12 @@
 """Out-of-character debrief agent; it runs only after an ending is locked."""
 
-import asyncio
 import logging
 from pathlib import Path
 
 from app.config import settings
 from app.schemas.session import EndingCode, SessionState
 from app.services.flag_service import FLAG_DESCRIPTIONS, FLAG_LABELS
+from app.services.adk_service import run_agent_text
 
 logger = logging.getLogger(__name__)
 _PROMPT = (Path(__file__).resolve().parents[1] / "prompts" / "debrief.txt").read_text()
@@ -64,23 +64,14 @@ async def generate_debrief(state: SessionState) -> str:
     if not settings.gemini_configured:
         return _fallback_debrief(state)
     try:
-        from google import genai
-        from google.genai import types
-
-        client = genai.Client(api_key=settings.google_api_key.get_secret_value())
-        response = await asyncio.wait_for(
-            client.aio.models.generate_content(
-                model=settings.gemini_model,
-                contents=build_debrief_summary(state),
-                config=types.GenerateContentConfig(
-                    system_instruction=_PROMPT,
-                    temperature=0.3,
-                    max_output_tokens=260,
-                ),
-            ),
-            timeout=max(settings.gemini_timeout_seconds, 1.5),
+        text = await run_agent_text(
+            agent_name="debrief",
+            instruction=_PROMPT,
+            input_text=build_debrief_summary(state),
+            temperature=0.3,
+            max_output_tokens=260,
+            timeout_seconds=max(settings.gemini_timeout_seconds, 1.5),
         )
-        text = (getattr(response, "text", None) or "").strip()
         if not text or _unsafe_debrief(text):
             raise RuntimeError("Gemini returned an empty or unsafe debrief")
         closing = "Ask for the title first. Then the survey. Then the seller's ID."

@@ -1,12 +1,12 @@
 """The in-character Broker agent. Hidden scoring data is never passed here."""
 
-import asyncio
 import logging
 import re
 from pathlib import Path
 
 from app.config import settings
 from app.schemas.session import SessionState
+from app.services.adk_service import run_agent_text
 
 logger = logging.getLogger(__name__)
 _PROMPT = (Path(__file__).resolve().parents[1] / "prompts" / "broker.txt").read_text()
@@ -40,29 +40,20 @@ async def generate_broker_reply(state: SessionState, caller_text: str) -> str:
     if not settings.gemini_configured:
         return _fallback_reply(caller_text)
     try:
-        from google import genai
-        from google.genai import types
-
-        client = genai.Client(api_key=settings.google_api_key.get_secret_value())
         history = state.history[-8:]
         conversation = "\n".join(
             f"{'Caller' if turn.speaker == 'caller' else 'Broker'}: {turn.text}"
             for turn in history
             if turn.speaker in {"caller", "broker"}
         )
-        response = await asyncio.wait_for(
-            client.aio.models.generate_content(
-                model=settings.gemini_model,
-                contents=conversation,
-                config=types.GenerateContentConfig(
-                    system_instruction=_PROMPT,
-                    temperature=0.82,
-                    max_output_tokens=140,
-                ),
-            ),
-            timeout=settings.gemini_timeout_seconds,
+        reply = await run_agent_text(
+            agent_name="broker",
+            instruction=_PROMPT,
+            input_text=conversation,
+            temperature=0.82,
+            max_output_tokens=140,
+            timeout_seconds=settings.gemini_timeout_seconds,
         )
-        reply = (getattr(response, "text", None) or "").strip()
         sentence_count = len([part for part in re.split(r"(?<=[.!?])\s+", reply) if part.strip()])
         if not reply or _UNSAFE_RESPONSE.search(reply) or sentence_count > 3:
             raise RuntimeError("Gemini returned an empty, unsafe or overlong Broker response")

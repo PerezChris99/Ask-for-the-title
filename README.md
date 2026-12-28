@@ -45,9 +45,9 @@ A conventional chatbot lets a user type a careful list of questions at their own
 1. **The pitch.** The caller reaches The Broker, who offers a fictional fifty-by-one-hundred plot in Namugongo for five million Ugandan shillings and adds time pressure.
 2. **The questions.** The caller asks about documents, seller identity, price, site access and payment. Conversation Relay handles speech and barge-in.
 3. **The scoring.** FastAPI processes completed caller turns. A deterministic Python classifier marks each relevant warning-sign category at most once. The LLM does not choose the score or ending.
-4. **The response.** Gemini generates a short in-character Broker reply using recent caller/Broker dialogue. The prompt is separate from the hidden score. A bounded timeout and deterministic fallback keep the call from depending on Gemini being available.
+4. **The response.** A Google ADK Broker `LlmAgent` generates a short in-character reply using recent caller/Broker dialogue. The prompt is separate from the hidden score. A bounded timeout and deterministic fallback keep the call from depending on Gemini being available.
 5. **The outcome.** The ending service locks one of four outcomes using the caller's checks, turn count, explicit payment commitment or walk-away/disconnect state.
-6. **The debrief.** A separate Gemini debrief prompt runs only after an ending is locked. A deterministic fallback explains the result if the model is unavailable.
+6. **The debrief.** A separate Google ADK debrief `LlmAgent` runs only after an ending is locked. It receives the structured caught/missed-check summary. A deterministic fallback explains the result if the model is unavailable.
 7. **The checklist.** The application reserves a unique call/ending SMS ledger entry and attempts delivery through Twilio Messaging. Signed delivery callbacks update provider status. Ambiguous sends are recorded as unknown rather than blindly retried.
 8. **The learning page.** The React pages explain the four outcomes and the eight checks. An authenticated dashboard gives the operator paginated call records and aggregate views.
 
@@ -90,8 +90,8 @@ flowchart TD
     API --> Classifier[Deterministic question classifier]
     API <-->|Active call state + TTL| Redis[(Redis)]
     API -->|Calls, turns, flags, endings, SMS ledger| Postgres[(PostgreSQL)]
-    API -->|Recent caller and Broker dialogue only| Broker[Gemini Broker]
-    API -->|After ending is locked| Debrief[Gemini Debrief agent]
+    API -->|Recent caller and Broker dialogue only| Broker[ADK Gemini Broker]
+    API -->|After ending is locked| Debrief[ADK Gemini Debrief agent]
     API -->|Checklist SMS| Messaging[Twilio Messaging]
     Messaging --> Caller
     Browser[React / Vite browser app] <-->|Same-origin pages and protected API| API
@@ -103,8 +103,8 @@ flowchart TD
 | Twilio Conversation Relay | Handles live speech recognition, speech synthesis, turn-taking, interruptions and WebSocket reconnection. |
 | FastAPI | Verifies Twilio requests, orchestrates the call, applies the state machine, serves the web app and exposes the dashboard API. |
 | Deterministic classifier and ending service | Detect caller question categories and lock outcomes. The LLM is not the scoring authority. |
-| Gemini Broker | Generates short, in-character answers. It is not given the hidden flag score. |
-| Gemini Debrief | Explains caught and missed checks after an outcome is locked. |
+| ADK Broker agent | Generates short, in-character answers through Gemini. It is not given the hidden flag score. |
+| ADK Debrief agent | Explains caught and missed checks through Gemini after an outcome is locked. |
 | Redis | Stores active call state with a configurable TTL; production fails closed if Redis is unavailable. |
 | PostgreSQL | Stores call metadata, transcript turns, red flags, endings and the SMS delivery ledger. |
 | Twilio Messaging | Attempts the end-of-call checklist and reports provider delivery status through a signed callback. |
@@ -115,7 +115,9 @@ flowchart TD
 - Twilio HTTP webhooks and WebSocket handshakes are signature-validated.
 - Only completed Conversation Relay prompts (`last=true`) are scored; partial
   transcript fragments are ignored.
-- The Broker and debrief use different prompts and have separate responsibilities.
+- The Broker and debrief are separate Google ADK `LlmAgent`s with different prompts and responsibilities. Each request uses a temporary ADK session, deleted after generation; Redis remains the source of truth for live call state.
+- ADK generates text only. Twilio Conversation Relay continues to handle speech recognition, speech synthesis, turn-taking and caller interruption.
+- The eight warning-sign flags and four endings remain deterministic Python logic; no scoring, legal judgement or payment decision is delegated to an LLM.
 - Gemini calls have bounded timeouts and deterministic fallbacks.
 - The SMS ledger uses a unique call/ending reservation. An uncertain provider
   result is not retried blindly.
@@ -139,7 +141,7 @@ flowchart TD
 | Active session state | Redis 7 |
 | Voice | Twilio Programmable Voice and Conversation Relay |
 | Messaging | Twilio Messaging |
-| AI | Google Gemini through the Google Gen AI Python SDK; model configurable with `GEMINI_MODEL` (default `gemini-3.8-flash`) |
+| AI | Google Agent Development Kit (`LlmAgent`, `InMemoryRunner`) with Gemini; `google-adk` pinned at 2.17.1; model configurable with `GEMINI_MODEL` |
 | Frontend | React 18, JSX, Vite 8, Tailwind CSS, React Router, Zustand, Axios, Recharts, Lucide |
 | Security / operational | Twilio signature verification, rate limits, HttpOnly dashboard cookie, structured logs, configurable retention |
 | Packaging | Multi-stage Docker build and Docker Compose |
@@ -234,7 +236,7 @@ Health endpoints are:
 - `GET /readyz` — database and Redis readiness.
 
 The Compose configuration supplies local PostgreSQL and Redis. For local use,
-you can leave Twilio and Gemini credentials blank; the Broker uses deterministic
+you can leave Twilio and Google credentials blank; the Broker uses deterministic
 fallback dialogue. This gives a local UI/backend demonstration, **not a real
 telephone call**.
 
