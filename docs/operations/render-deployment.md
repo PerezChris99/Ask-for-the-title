@@ -42,7 +42,7 @@ those services free.
 1. Merge the free deployment changes into the repository's `main` branch.
 2. Ensure you have access to the Render workspace connected to
    `PerezChris99/Ask-for-the-title`.
-3. Prepare the provider credentials listed under [Environment variables](#environment-variables).
+3. Prepare the provider credentials listed under [required environment variables](#4-add-the-application-secrets).
 4. Do not add a payment method or choose a paid plan merely to create these
    three Free resources.
 
