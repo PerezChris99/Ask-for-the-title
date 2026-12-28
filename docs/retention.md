@@ -13,7 +13,7 @@ The cleanup runs once during production startup and then every
 from the backend directory:
 
 ```bash
-python scripts_cleanup_retention.py
+python scripts/cleanup_retention.py
 ```
 
 Redis call state is separately subject to `REDIS_SESSION_TTL_SECONDS`.
