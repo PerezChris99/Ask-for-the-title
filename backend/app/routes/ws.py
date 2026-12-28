@@ -122,6 +122,19 @@ def _ending_for_interrupted_call(state: SessionState) -> EndingCode:
     return determine_ending(state) or EndingCode.WALKED_AWAY
 
 
+async def _preserve_locked_debrief_on_disconnect(
+    state: SessionState,
+    ending_task: asyncio.Task | None,
+) -> None:
+    """Keep a locked debrief recoverable if Relay reconnects before playback ends."""
+    if ending_task is not None and not ending_task.done():
+        ending_task.cancel()
+        state.phase = CallPhase.DEBRIEF
+    elif state.phase != CallPhase.ENDED:
+        state.phase = CallPhase.DEBRIEF
+    await save_session(state)
+
+
 @router.websocket("/ws")
 async def conversation_relay(websocket: WebSocket) -> None:
     client_ip = websocket.client.host if websocket.client else "unknown"
@@ -254,10 +267,7 @@ async def conversation_relay(websocket: WebSocket) -> None:
                 ending=_ending_for_interrupted_call(state),
             )
         elif state:
-            if ending_task and not ending_task.done():
-                ending_task.cancel()
-            state.phase = CallPhase.ENDED
-            await save_session(state)
+            await _preserve_locked_debrief_on_disconnect(state, ending_task)
     except Exception:
         logger.exception("relay_session_failed call_sid=%s", call_sid or "unknown")
         if state and state.ending is None:
