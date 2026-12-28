@@ -90,8 +90,9 @@ def is_walk_away(text: str) -> bool:
 def is_agreement_to_pay(text: str) -> bool:
     normalized = text or ""
     conditional = re.search(
-        r"\b(i (?:will|can|could|would) pay|i'll pay|payment)\s+"
-        r"(?:only\s+)?(?:after|once|when|if)\b",
+        r"\b(i (?:will|can|could|would) pay|i'll pay|payment|"
+        r"send (?:me )?(?:the )?(?:account|payment details)|"
+        r"let me send (?:the )?money)\s+(?:only\s+)?(?:after|once|when|if)\b",
         normalized,
         re.I,
     )
