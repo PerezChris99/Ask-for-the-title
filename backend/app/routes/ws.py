@@ -49,7 +49,14 @@ async def _complete_locked_ending(
     await save_session(state)
 
     debrief_url = f"{settings.public_base_url}/debrief?ending={state.ending.value}"
-    sms_submitted = await send_checklist_sms(state, debrief_url)
+    try:
+        sms_submitted = await send_checklist_sms(state, debrief_url)
+    except Exception:
+        # A messaging provider or delivery-ledger failure must not cut off the
+        # caller's voice debrief. The SMS service records ambiguous sends as
+        # unknown so the message is not blindly retried on reconnect.
+        logger.exception("sms_send_failed_continuing_debrief call_sid=%s", state.call_sid)
+        sms_submitted = False
     state.sms_sent = sms_submitted
     await persist_ending(state)
     await save_session(state)
