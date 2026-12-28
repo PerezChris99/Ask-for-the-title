@@ -14,7 +14,7 @@ test:
 	cd backend && python -m pytest -q
 
 lint:
-	cd backend && python -m ruff check app tests
+	cd backend && python -m ruff check app tests scripts
 
 migrate:
 	cd backend && alembic upgrade head
