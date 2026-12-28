@@ -1,48 +1,73 @@
 # Deployment
 
-## Container build
+## Local container deployment
 
-The root Dockerfile builds the Vite application in a Node stage, installs the
-Python API in a Python stage, copies the generated frontend into
-`backend/app/static`, applies the Alembic migration and starts Uvicorn as a
-non-root user.
+The root Dockerfile builds the Vite frontend in a Node.js stage and copies the
+generated static site into the FastAPI image. The image runs as a non-root user
+and binds to the port supplied by the hosting platform (8000 by default).
 
 For local use:
 
 ```bash
 cp .env.example .env
-# Change POSTGRES_PASSWORD and DATABASE_URL to use the same strong password.
+# Change POSTGRES_PASSWORD and DATABASE_URL to use the same local password.
 docker compose up --build
 ```
 
-The app is available at `http://localhost:8000/debrief`; API health endpoints
-are `/healthz` and `/readyz`.
+Docker Compose starts PostgreSQL and Redis, waits for their health checks,
+runs the Alembic migration once, then starts Uvicorn. The app is available at
+http://localhost:8000/debrief; health endpoints are /healthz and /readyz.
 
 ## Production requirements
 
-- Use an HTTPS `PUBLIC_BASE_URL` and a public WSS route at `/ws`.
-- Set a unique 32+ character `JWT_SECRET`.
-- Configure PostgreSQL and Redis with managed credentials and persistent
-  storage. Do not use the development database password.
-- Configure Twilio account SID, auth token, voice/messaging number and
-  Conversation Relay permissions.
-- Configure Google API key and confirm `GEMINI_MODEL` is available in the
-  selected Google project and region.
-- Configure `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` using the password hash
-  helper; do not deploy a plaintext password.
-- Set the exact browser origin in `ALLOWED_FRONTEND_ORIGIN`.
-- Set the desired `CALL_RETENTION_DAYS` and the operator's privacy contact.
-- Run `/readyz` and verify its HTTP status is 200 before pointing Twilio at the
-  deployment.
+- Use HTTPS and WSS. Conversation Relay's WebSocket URL is derived from
+  PUBLIC_BASE_URL.
+- Set a unique, non-placeholder JWT_SECRET of at least 32 characters.
+- Configure managed PostgreSQL and a persistent Redis-compatible service.
+  Do not use the local development database password.
+- Configure TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and an E.164
+  TWILIO_PHONE_NUMBER; accept the required Conversation Relay AI/ML feature
+  terms in the Twilio account.
+- Configure GOOGLE_API_KEY and confirm GEMINI_MODEL is available to the
+  selected Google project.
+- Configure ADMIN_EMAIL and ADMIN_PASSWORD_HASH. Never deploy a plaintext
+  administrator password.
+- Set CALL_RETENTION_DAYS only after the operator has approved the retention
+  period.
+- Publish the operator's legal identity and privacy/security contact before
+  broad public use.
+- Verify /readyz returns HTTP 200 before configuring the Twilio number.
 
-The container runs `alembic upgrade head` before Uvicorn. For a multi-replica
-deployment, use a single migration job in the platform's release phase rather
-than allowing several instances to run migrations concurrently.
+The Docker image starts Uvicorn. The Render Blueprint runs
+`alembic upgrade head` as a pre-deploy command before releasing the new
+service. For another hosting platform, run Alembic as a single release
+migration job before starting application instances; do not let multiple
+replicas race to apply schema changes.
+
+## Administrator password
+
+From the repository root:
+
+```bash
+python backend/scripts/hash_password.py
+```
+
+Copy the generated PBKDF2 hash to ADMIN_PASSWORD_HASH and set ADMIN_EMAIL in
+the protected hosting environment. The script prompts for the password and
+does not write plaintext credentials to disk.
 
 ## Twilio number configuration
 
-Configure the number's incoming voice webhook to
-`POST https://YOUR_DOMAIN/twiml`. Confirm the account has accepted the
-Predictive and Generative AI/ML Features Addendum required for Conversation
-Relay. Test an inbound call, caller interruption, WebSocket reconnect and SMS
-delivery using a real Twilio number before release.
+Configure the number's incoming voice webhook to:
+
+```
+POST https://YOUR_DOMAIN/twiml
+```
+
+The service creates the Conversation Relay WebSocket URL at /ws using the
+configured public HTTPS origin. Twilio's SMS status callback is
+`POST https://YOUR_DOMAIN/twilio/sms/status`.
+
+Before release, test an inbound call, completed-turn processing, interruption,
+WebSocket reconnection, each ending, a real handset SMS and the signed delivery
+status callback using a real Twilio number.
