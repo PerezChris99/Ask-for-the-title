@@ -25,6 +25,7 @@ from app.routes.health import router as health_router
 from app.routes.sms import router as sms_router
 from app.routes.twiml import router as twiml_router
 from app.routes.ws import router as ws_router
+from app.services.adk_service import close_adk_runners
 from app.services.retention_service import delete_expired_call_data
 
 logger = logging.getLogger(__name__)
@@ -66,6 +67,7 @@ async def lifespan(_: FastAPI):
                 await retention_task
             except asyncio.CancelledError:
                 pass
+        await close_adk_runners()
         await close_redis()
         await engine.dispose()
 

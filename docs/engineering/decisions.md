@@ -45,3 +45,23 @@ Render injects RENDER_EXTERNAL_URL. Settings uses it as the public base URL
 and allowed frontend origin when explicit origin overrides are absent. The
 Blueprint runs Alembic as a pre-deploy command. The Docker image starts
 Uvicorn on the platform PORT; Docker Compose keeps a local migration command.
+
+
+## D-008 — Google Agent Development Kit for model execution
+
+Broker and debrief text generation now run through separate Google ADK
+`LlmAgent` instances and `InMemoryRunner` execution boundaries. Both use the
+configured Gemini model and the existing `GOOGLE_API_KEY`; the ADK Gemini
+model receives the key explicitly through `client_kwargs` rather than relying
+on process-global environment mutation.
+
+Each model invocation creates a temporary ADK session and deletes it in a
+`finally` block. The application continues to own real call history in Redis
+and durable records in PostgreSQL. ADK is not a second source of truth.
+
+The classifier and ending service remain deterministic Python code.
+Conversation Relay continues to own voice input/output and interruption.
+No multi-agent delegation, tools, retrieval or autonomous model actions are
+introduced because the current two-generation-task design does not require
+them. The ADK dependency is pinned to the 2.17.1 API line used by this
+integration; upgrade only with CI and staging validation.
