@@ -134,6 +134,11 @@ equivalent environment-save/deploy action in the current dashboard). The first
 deployment may fail or remain unhealthy until every required production value
 is present; check the Environment page before troubleshooting code.
 
+The migration runs in the container entrypoint because Render's
+`preDeployCommand` is only available on paid web services. On Free, the entrypoint
+applies migrations before starting Uvicorn. Keep the deployment to one web
+instance so two app containers do not race to migrate the same database.
+
 ### 5. Watch the first deployment
 
 Open the service's **Events** and **Logs** tabs.
@@ -142,8 +147,8 @@ The Docker build should:
 1. install the locked frontend dependencies;
 2. build the React/Vite site into the FastAPI static directory;
 3. install the Python application;
-4. run `alembic upgrade head` as the Blueprint pre-deploy command;
-5. start Uvicorn on Render's supplied `PORT`.
+4. run `alembic upgrade head` from the Docker container startup command;
+5. start Uvicorn on Render's supplied `PORT` only after migrations succeed.
 
 Wait until the deployment is marked **Live**. If it fails, inspect the first
 exception in the deploy logs rather than repeatedly redeploying.
