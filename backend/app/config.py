@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     public_base_url: str = "http://localhost:8000"
     render_external_url: str | None = None
+    render_external_url: str | None = None
     allowed_frontend_origin: str = "http://localhost:5173"
     database_url: str = "postgresql+asyncpg://asktitle:local-development-only@localhost:5432/asktitle"
     redis_url: str = "redis://localhost:6379/0"
