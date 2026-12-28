@@ -119,12 +119,26 @@ async def test_sms_failure_does_not_abort_locked_voice_debrief(monkeypatch):
     async def fail_sms(*args, **kwargs):
         raise RuntimeError("Twilio is unavailable")
 
+    sent_messages = []
+
+    class FakeWebSocket:
+        async def send_json(self, message):
+            sent_messages.append(message)
+
+    async def no_sleep(_seconds):
+        return None
+
+    monkeypatch.setattr(ws_route.asyncio, "sleep", no_sleep)
     monkeypatch.setattr(ws_route, "persist_flags", no_op)
     monkeypatch.setattr(ws_route, "persist_ending", no_op)
     monkeypatch.setattr(ws_route, "save_session", no_op)
     monkeypatch.setattr(ws_route, "send_checklist_sms", fail_sms)
 
-    result = await ws_route._complete_locked_ending(state, websocket=None)
-    assert result is None
+    ending_task = await ws_route._complete_locked_ending(state, websocket=FakeWebSocket())
+    assert ending_task is not None
+    assert sent_messages[0]["type"] == "text"
+    assert "You caught the warning signs" in sent_messages[0]["token"]
+    await ending_task
+    assert sent_messages[-1]["type"] == "end"
     assert state.phase == CallPhase.ENDED
     assert state.sms_sent is False
